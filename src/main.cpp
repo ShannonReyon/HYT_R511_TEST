@@ -100,13 +100,20 @@ void loop()
         data[i] = static_cast<uint8_t>(Wire.read());
     }
 
-    Serial.print("Raw bytes:");
+  const int32_t humidityRaw = decodeSignedLE32(&data[0]);
+  const int32_t temperatureRaw = decodeSignedLE32(&data[4]);
 
-    for (size_t i = 0; i < 8; ++i)
-    {
-        Serial.printf(" %02X", static_cast<unsigned>(data[i]));
-    }
+  const float humidityPercent =
+      static_cast<float>(humidityRaw) / 256.0f;
 
-    Serial.println();
+  const float temperatureC =
+      static_cast<float>(temperatureRaw) / 256.0f;
+
+  Serial.printf(
+      "Temperature: %.2f C  Humidity: %.2f %%RH\n",
+      temperatureC,
+      humidityPercent);
+
+  Serial.println();
     delay(1000);
 }
